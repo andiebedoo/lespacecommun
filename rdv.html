@@ -116,6 +116,8 @@
       <input type="hidden" name="_captcha" value="false">
       <input type="text" name="_honey" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
       <input type="hidden" name="lieu" id="champ-lieu">
+      <input type="hidden" name="date" id="champ-date">
+      <input type="hidden" name="heure" id="champ-heure">
       <input type="hidden" name="tarif indicatif" id="champ-tarif">
 
       <div class="min-w-0">
@@ -172,11 +174,17 @@
           <p id="note-domicile" hidden class="mt-4 rounded-xl border border-clay/25 bg-clay/10 p-4 text-sm leading-relaxed text-muted-foreground">La séance est au tarif habituel, et <strong class="font-medium text-foreground">les frais de déplacement sont en plus</strong> : 15 € dans Paris, 25 € en petite couronne. Pour la grande couronne, nous en parlons lors de l'appel.</p>
           <label id="bloc-ville" hidden class="mt-4 flex flex-col gap-2 text-sm text-muted-foreground sm:max-w-sm">Votre ville ou code postal<input type="text" name="ville" autocomplete="address-level2" placeholder="Ex. : Montreuil, 92100…" class="rounded-md border border-input bg-canvas px-3 py-2.5 text-foreground outline-none focus:ring-2 focus:ring-ring"></label>
 
-          <p class="mt-10 mb-3 text-sm font-medium text-foreground">Quand ?</p>
-          <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Quand"><label class="cursor-pointer rounded-full px-4 py-2 text-sm text-muted-foreground ring-1 ring-border has-checked:bg-sage has-checked:text-sage-foreground has-checked:ring-sage"><input type="radio" name="quand" value="Dès que possible" class="sr-only" checked>Dès que possible</label><label class="cursor-pointer rounded-full px-4 py-2 text-sm text-muted-foreground ring-1 ring-border has-checked:bg-sage has-checked:text-sage-foreground has-checked:ring-sage"><input type="radio" name="quand" value="Cette semaine" class="sr-only" >Cette semaine</label><label class="cursor-pointer rounded-full px-4 py-2 text-sm text-muted-foreground ring-1 ring-border has-checked:bg-sage has-checked:text-sage-foreground has-checked:ring-sage"><input type="radio" name="quand" value="La semaine prochaine" class="sr-only" >La semaine prochaine</label><label class="cursor-pointer rounded-full px-4 py-2 text-sm text-muted-foreground ring-1 ring-border has-checked:bg-sage has-checked:text-sage-foreground has-checked:ring-sage"><input type="radio" name="quand" value="Plus tard" class="sr-only" >Plus tard</label></div>
-          <p class="mt-6 mb-3 text-sm text-muted-foreground">Vos moments préférés (facultatif)</p>
-          <div class="flex flex-wrap gap-2"><label class="cursor-pointer rounded-full px-4 py-2 text-sm text-muted-foreground ring-1 ring-border has-checked:bg-sage has-checked:text-sage-foreground has-checked:ring-sage"><input type="checkbox" name="moments" value="Le matin" class="sr-only">Le matin</label><label class="cursor-pointer rounded-full px-4 py-2 text-sm text-muted-foreground ring-1 ring-border has-checked:bg-sage has-checked:text-sage-foreground has-checked:ring-sage"><input type="checkbox" name="moments" value="L'après-midi" class="sr-only">L'après-midi</label><label class="cursor-pointer rounded-full px-4 py-2 text-sm text-muted-foreground ring-1 ring-border has-checked:bg-sage has-checked:text-sage-foreground has-checked:ring-sage"><input type="checkbox" name="moments" value="En soirée" class="sr-only">En soirée</label><label class="cursor-pointer rounded-full px-4 py-2 text-sm text-muted-foreground ring-1 ring-border has-checked:bg-sage has-checked:text-sage-foreground has-checked:ring-sage"><input type="checkbox" name="moments" value="Le dimanche" class="sr-only">Le dimanche</label></div>
-          <p class="mt-3 text-xs leading-relaxed text-muted-foreground">Nous vous proposons ensuite un créneau précis. Cabinets ouverts du lundi au jeudi de 8 h à 22 h, le vendredi jusqu'à 17 h et le dimanche à partir de 11 h.</p>
+          <div class="mt-10 mb-3 flex items-center justify-between gap-4">
+            <p class="text-sm font-medium text-foreground">Quand ? <span id="mois" class="ml-1 font-normal capitalize text-muted-foreground"></span></p>
+            <div class="flex gap-2">
+              <button type="button" id="jours-prec" class="rounded-md p-2 ring-1 ring-border hover:bg-secondary disabled:opacity-30" aria-label="Jours précédents"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+              <button type="button" id="jours-suiv" class="rounded-md p-2 ring-1 ring-border hover:bg-secondary disabled:opacity-30" aria-label="Jours suivants"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+            </div>
+          </div>
+          <div id="jours" class="grid grid-cols-4 gap-2 sm:grid-cols-7"></div>
+          <div id="creneaux" class="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-8"></div>
+          <p class="mt-3 text-xs leading-relaxed text-muted-foreground">Tous les jours sauf le samedi, de 7 h à 22 h. Un point orange signale le tarif soir et dimanche (120 €). Si ce créneau n'est plus libre, nous vous proposons le plus proche.</p>
+          <noscript><label class="mt-4 flex flex-col gap-2 text-sm text-muted-foreground">Vos disponibilités<input type="text" name="disponibilites" class="rounded-md border border-input bg-canvas px-3 py-2.5 text-foreground outline-none focus:ring-2 focus:ring-ring"></label></noscript>
 
           <details id="bloc-psy" class="group mt-10 rounded-2xl border border-border p-5">
             <summary class="flex cursor-pointer items-center justify-between gap-4 text-sm font-medium text-foreground">
@@ -253,7 +261,7 @@
             <dl class="space-y-3 text-sm">
               <div><dt class="text-xs text-muted-foreground">Motif</dt><dd id="r-motif" class="text-foreground">—</dd></div>
               <div><dt class="text-xs text-muted-foreground">Lieu</dt><dd id="r-lieu" class="text-foreground">—</dd></div>
-              <div><dt class="text-xs text-muted-foreground">Quand</dt><dd id="r-quand" class="text-foreground">—</dd></div>
+              <div><dt class="text-xs text-muted-foreground">Créneau souhaité</dt><dd id="r-quand" class="text-foreground">—</dd></div>
               <div><dt class="text-xs text-muted-foreground">Psychologue</dt><dd id="r-psy" class="text-foreground">Peu importe, orientez-moi</dd></div>
               <div class="border-t border-border pt-3"><dt class="text-xs text-muted-foreground">Tarif indicatif</dt><dd id="r-tarif" class="font-serif text-2xl text-sage">—</dd><dd id="r-tarif-note" class="mt-1 text-[11px] leading-relaxed text-muted-foreground"></dd></div>
             </dl>

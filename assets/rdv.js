@@ -54,6 +54,7 @@ function bloquer(message) {
 function erreurEtape(n) {
   if (n === 1) {
     if (!valeurRadio('mode')) return 'Choisissez au cabinet, en visio ou à domicile.';
+    if ($('champ-motif').value !== 'urgence' && (!jourChoisi || heureChoisie === null)) return 'Choisissez un jour et un horaire.';
     if (valeurRadio('mode') === 'cabinet' && valeurRadio('cabinet') === 'Le cabinet le plus proche de chez moi' && !form.ville.value.trim()) return 'Indiquez votre ville, pour que nous trouvions le cabinet le plus proche.';
   }
   return '';
@@ -149,11 +150,78 @@ form.querySelectorAll('input[name="praticien"]').forEach((r) => r.addEventListen
   majLieux();
 }));
 
+
+// --- Calendrier : tous les jours sauf le samedi, de 7 h à 22 h (dernière séance à 21 h) ---
+const JOURS_VISIBLES = 7;
+const JOURS_MAX = 42;
+const HEURES = Array.from({ length: 15 }, (_, i) => 7 + i); // 7 h → 21 h
+const ouvert = (jour) => jour.getDay() !== 6;
+const majore = (jour, h) => h >= 20 || jour.getDay() === 0; // tarif soir et dimanche
+let decalage = 0;
+let jourChoisi = null;
+let heureChoisie = null;
+const aujourdhui = new Date();
+aujourdhui.setHours(0, 0, 0, 0);
+const ajouterJours = (d, n) => { const r = new Date(d); r.setDate(r.getDate() + n); return r; };
+const memeJour = (a, b) => a && b && a.getTime() === b.getTime();
+const fmtJour = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+const fmtMois = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });
+const fmtCourt = new Intl.DateTimeFormat('fr-FR', { weekday: 'short' });
+
+function heuresDisponibles(jour) {
+  if (!ouvert(jour)) return [];
+  if (!memeJour(jour, aujourdhui)) return HEURES;
+  const limite = new Date().getHours() + 2; // au moins 2 h de délai
+  return HEURES.filter((h) => h >= limite);
+}
+
+function dessinerJours() {
+  const conteneur = $('jours');
+  conteneur.innerHTML = '';
+  const debut = ajouterJours(aujourdhui, decalage);
+  $('mois').textContent = fmtMois.format(debut);
+  for (let i = 0; i < JOURS_VISIBLES; i += 1) {
+    const jour = ajouterJours(debut, i);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.disabled = heuresDisponibles(jour).length === 0;
+    b.setAttribute('aria-pressed', memeJour(jour, jourChoisi));
+    b.className = 'flex flex-col items-center rounded-xl border border-border py-3 text-sm transition-colors hover:border-sage/40 disabled:cursor-not-allowed disabled:opacity-30 aria-pressed:border-sage aria-pressed:bg-sage aria-pressed:text-sage-foreground';
+    b.innerHTML = `<span class="text-[11px] uppercase tracking-wider opacity-70">${fmtCourt.format(jour).replace('.', '')}</span><span class="font-serif text-lg">${jour.getDate()}</span>`;
+    b.setAttribute('aria-label', `${fmtJour.format(jour)}${ouvert(jour) ? '' : ' (fermé)'}`);
+    b.addEventListener('click', () => { jourChoisi = jour; heureChoisie = null; dessinerJours(); dessinerCreneaux(); majRecap(); });
+    conteneur.appendChild(b);
+  }
+  $('jours-prec').disabled = decalage === 0;
+  $('jours-suiv').disabled = decalage + JOURS_VISIBLES >= JOURS_MAX;
+}
+
+function dessinerCreneaux() {
+  const conteneur = $('creneaux');
+  conteneur.innerHTML = '';
+  if (!jourChoisi) {
+    conteneur.innerHTML = '<p class="col-span-full text-sm text-muted-foreground">Choisissez d\'abord un jour.</p>';
+    return;
+  }
+  heuresDisponibles(jourChoisi).forEach((h) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-pressed', h === heureChoisie);
+    b.className = 'relative rounded-md py-2 text-sm ring-1 ring-border transition-colors hover:bg-secondary aria-pressed:bg-sage aria-pressed:text-sage-foreground aria-pressed:ring-sage';
+    b.innerHTML = `${String(h).padStart(2, '0')}:00${majore(jourChoisi, h) ? '<span class="absolute top-1 right-1 size-1.5 rounded-full bg-clay" title="Tarif soir / dimanche"></span>' : ''}`;
+    b.addEventListener('click', () => { heureChoisie = h; dessinerCreneaux(); majRecap(); });
+    conteneur.appendChild(b);
+  });
+}
+$('jours-prec').addEventListener('click', () => { decalage = Math.max(0, decalage - JOURS_VISIBLES); dessinerJours(); });
+$('jours-suiv').addEventListener('click', () => { decalage += JOURS_VISIBLES; dessinerJours(); });
+
 // --- Récapitulatif et tarif ----------------------------------------------------
 function tarifDeBase() {
   const cle = $('champ-motif').value;
   const motif = motifs[cle];
   if (motif && motif.type === 'bilan') return [motif.tarif || tarifs.bilan, 'le bilan', true];
+  if (jourChoisi && heureChoisie !== null && majore(jourChoisi, heureChoisie)) return [tarifs.majore, 'soir / dimanche', false];
   if (cle === 'emdr') return [tarifs.emdr, 'la séance', false];
   if (valeurRadio('pour qui') === 'Pour mon enfant') return [tarifs.enfant, 'la séance (40 min)', false];
   return [tarifs.consultation, 'la séance (45 min)', false];
@@ -183,12 +251,13 @@ function majRecap() {
   const motif = motifs[$('champ-motif').value];
   $('r-motif').textContent = motif ? `${motif.libelle} · ${valeurRadio('pour qui').toLowerCase()}` : '—';
   $('r-lieu').textContent = lieuTexte();
-  const moments = [...form.querySelectorAll('input[name="moments"]:checked')].map((c) => c.value.toLowerCase());
-  $('r-quand').textContent = [valeurRadio('quand'), ...moments].filter(Boolean).join(', ') || '—';
+  $('r-quand').textContent = jourChoisi && heureChoisie !== null ? `${fmtJour.format(jourChoisi)} à ${heureChoisie} h` : '—';
+  $('champ-date').value = jourChoisi ? fmtJour.format(jourChoisi) : '';
+  $('champ-heure').value = heureChoisie !== null ? `${heureChoisie}:00` : '';
   const r = choisi();
   $('r-psy').textContent = r && r.dataset.psy ? r.value : 'Peu importe, orientez-moi';
   $('r-tarif').textContent = tarif();
-  $('r-tarif-note').textContent = tarifDeBase()[2] ? '' : `${tarifs.majore} après 20 h et le dimanche.`;
+  $('r-tarif-note').textContent = tarifDeBase()[2] ? '' : `${tarifs.majore} à partir de 20 h et le dimanche.`;
   $('champ-tarif').value = tarif();
   $('champ-lieu').value = lieuTexte();
 }
@@ -211,6 +280,8 @@ if (lieuUrl === 'visio' || lieuUrl === 'domicile') coche(`input[data-mode="${lie
 else if (lieuUrl && coche(`input[data-lieu="${CSS.escape(lieuUrl)}"]`)) coche('input[data-mode="cabinet"]');
 
 $('bloc-liste').hidden = valeurRadio('besoin') !== 'liste';
+dessinerJours();
+dessinerCreneaux();
 majMotif();
 
 // --- Envoi ---------------------------------------------------------------------
