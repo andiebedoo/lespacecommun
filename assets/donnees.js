@@ -116,7 +116,7 @@ window.EC = {
    "libelle": "Bilan TDAH enfant (TEA-Ch)",
    "lien": "bilans/bilan-tdah.html",
    "type": "bilan",
-   "tarif": "Sur demande"
+   "tarif": "350 €"
   },
   "bilans-projectifs": {
    "libelle": "Bilans projectifs",
@@ -223,6 +223,7 @@ window.EC = {
     "souffrance-au-travail",
     "psychanalyse",
     "bilan-psychologique",
+    "bilan-tdah",
     "wais-v",
     "tests-de-personnalite",
     "orientation",
