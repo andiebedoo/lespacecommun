@@ -55,7 +55,8 @@ function erreurEtape(n) {
   if (n === 1) {
     if (!valeurRadio('mode')) return 'Choisissez au cabinet, en visio ou à domicile.';
     if ($('champ-motif').value !== 'urgence' && (!jourChoisi || heureChoisie === null)) return 'Choisissez un jour et un horaire.';
-    if (valeurRadio('mode') === 'cabinet' && valeurRadio('cabinet') === 'Le cabinet le plus proche de chez moi' && !form.ville.value.trim()) return 'Indiquez votre ville, pour que nous trouvions le cabinet le plus proche.';
+    if (valeurRadio('mode') === 'cabinet' && !valeurRadio('cabinet')) return 'Choisissez un cabinet.';
+    if (valeurRadio('mode') === 'domicile' && !form.ville.value.trim()) return 'Indiquez votre ville ou code postal, pour calculer le déplacement.';
   }
   return '';
 }
@@ -123,15 +124,14 @@ function majLieux() {
     if (!ok && r.checked) r.checked = false;
   });
   form.querySelectorAll('input[data-lieu]').forEach((r) => {
-    const ok = r.dataset.lieu === 'proche' ? !psy || proposes.filter((l) => !['visio', 'domicile'].includes(l)).length > 1 : !proposes || proposes.includes(r.dataset.lieu);
+    const ok = !proposes || proposes.includes(r.dataset.lieu);
     r.closest('label').style.display = ok ? '' : 'none';
     r.disabled = !ok;
     if (!ok && r.checked) r.checked = false;
   });
-  if (!valeurRadio('cabinet')) {
-    const premier = [...form.querySelectorAll('input[data-lieu]')].find((r) => !r.disabled);
-    if (premier) premier.checked = true;
-  }
+  // Un seul cabinet possible : il est choisi d'office.
+  const libres = [...form.querySelectorAll('input[data-lieu]')].filter((r) => !r.disabled);
+  if (libres.length === 1) libres[0].checked = true;
   $('note-lieux').textContent = psy ? `Seuls les lieux où ${choisi().value} consulte sont proposés.` : '';
   $('note-lieux').hidden = !psy;
   majMode();
@@ -141,7 +141,7 @@ function majMode() {
   const mode = valeurRadio('mode');
   $('bloc-cabinets').hidden = mode !== 'cabinet';
   $('note-domicile').hidden = mode !== 'domicile';
-  $('bloc-ville').hidden = !(mode === 'domicile' || (mode === 'cabinet' && valeurRadio('cabinet') === 'Le cabinet le plus proche de chez moi'));
+  $('bloc-ville').hidden = mode !== 'domicile';
   majRecap();
 }
 form.querySelectorAll('input[name="mode"], input[name="cabinet"]').forEach((r) => r.addEventListener('change', majMode));
@@ -240,10 +240,7 @@ function lieuTexte() {
   const mode = valeurRadio('mode');
   if (mode === 'visio') return 'En visio';
   if (mode === 'domicile') return `À domicile${form.ville.value.trim() ? ` (${form.ville.value.trim()})` : ''}`;
-  if (mode === 'cabinet') {
-    const l = valeurRadio('cabinet');
-    return l === 'Le cabinet le plus proche de chez moi' ? `Cabinet le plus proche${form.ville.value.trim() ? ` de ${form.ville.value.trim()}` : ''}` : l;
-  }
+  if (mode === 'cabinet') return valeurRadio('cabinet') || 'Au cabinet';
   return '—';
 }
 
@@ -280,6 +277,11 @@ if (lieuUrl === 'visio' || lieuUrl === 'domicile') coche(`input[data-mode="${lie
 else if (lieuUrl && coche(`input[data-lieu="${CSS.escape(lieuUrl)}"]`)) coche('input[data-mode="cabinet"]');
 
 $('bloc-liste').hidden = valeurRadio('besoin') !== 'liste';
+// Le premier jour ouvert est présélectionné, pour que les horaires s'affichent tout de suite.
+for (let i = 0; i < JOURS_MAX && !jourChoisi; i += 1) {
+  const jour = ajouterJours(aujourdhui, i);
+  if (heuresDisponibles(jour).length) jourChoisi = jour;
+}
 dessinerJours();
 dessinerCreneaux();
 majMotif();
