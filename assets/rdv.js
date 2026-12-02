@@ -85,8 +85,7 @@ function majMotif() {
   Object.keys(psys).forEach((id) => {
     const r = form.querySelector(`input[data-psy="${id}"]`);
     if (!r) return;
-    // La fondatrice reste toujours proposée : elle reçoit et oriente toutes les demandes.
-    const visible = tous || adaptes.includes(id) || psys[id].gerante;
+    const visible = tous || adaptes.includes(id);
     r.closest('label').style.display = visible ? '' : 'none';
     if (!visible && r.checked) coche('input[name="praticien"][value="Sans préférence"]');
     const badge = form.querySelector(`[data-reco="${id}"]`);
