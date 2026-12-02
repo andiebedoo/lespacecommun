@@ -85,11 +85,12 @@ function majMotif() {
   Object.keys(psys).forEach((id) => {
     const r = form.querySelector(`input[data-psy="${id}"]`);
     if (!r) return;
-    const visible = tous || adaptes.includes(id);
+    // La fondatrice reste toujours proposée : elle reçoit et oriente toutes les demandes.
+    const visible = tous || adaptes.includes(id) || psys[id].gerante;
     r.closest('label').style.display = visible ? '' : 'none';
     if (!visible && r.checked) coche('input[name="praticien"][value="Sans préférence"]');
     const badge = form.querySelector(`[data-reco="${id}"]`);
-    if (badge) badge.hidden = tous;
+    if (badge) badge.hidden = tous || !adaptes.includes(id);
   });
   const note = $('note-psys');
   note.textContent = tous ? '' : !adaptes.length

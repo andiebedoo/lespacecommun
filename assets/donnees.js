@@ -112,6 +112,12 @@ window.EC = {
    "lien": "bilans/wais-v.html",
    "type": "bilan"
   },
+  "bilan-tdah": {
+   "libelle": "Bilan TDAH enfant (TEA-Ch)",
+   "lien": "bilans/bilan-tdah.html",
+   "type": "bilan",
+   "tarif": "Sur demande"
+  },
   "bilans-projectifs": {
    "libelle": "Bilans projectifs",
    "lien": "bilans/bilans-projectifs.html",
@@ -200,6 +206,7 @@ window.EC = {
  "psys": {
   "andie": {
    "nom": "Andie Bedoucha",
+   "gerante": true,
    "lieux": [
     "paris",
     "visio"
@@ -226,6 +233,7 @@ window.EC = {
   },
   "viva": {
    "nom": "Viva Tavlitzki",
+   "gerante": false,
    "lieux": [
     "paris",
     "romainville",
@@ -247,6 +255,7 @@ window.EC = {
   },
   "laura": {
    "nom": "Laura Jess",
+   "gerante": false,
    "lieux": [
     "paris13",
     "paris14",
@@ -269,6 +278,7 @@ window.EC = {
   },
   "rahma": {
    "nom": "Rahma Badra",
+   "gerante": false,
    "lieux": [
     "vitry",
     "visio"
@@ -288,6 +298,7 @@ window.EC = {
   },
   "zoe": {
    "nom": "Zoé Yildiz",
+   "gerante": false,
    "lieux": [
     "romainville",
     "visio"
@@ -302,6 +313,7 @@ window.EC = {
   },
   "iris": {
    "nom": "Iris Soamanitra",
+   "gerante": false,
    "lieux": [
     "fontainebleau",
     "visio"
