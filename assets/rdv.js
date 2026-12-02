@@ -117,23 +117,32 @@ function majLieux() {
   // Modes : visio et domicile seulement si le psychologue choisi les propose ; cabinet s'il a au moins un cabinet.
   const aCabinet = !proposes || proposes.some((l) => !['visio', 'domicile'].includes(l));
   const dispo = { cabinet: aCabinet, visio: !proposes || proposes.includes('visio'), domicile: proposes ? proposes.includes('domicile') : Object.values(psys).some((p) => p.lieux.includes('domicile')) };
+  // Si le lieu déjà choisi n'est pas proposé par ce psychologue, on le retire et on le dit clairement.
+  let retire = '';
   form.querySelectorAll('input[data-mode]').forEach((r) => {
     const ok = dispo[r.dataset.mode];
     r.closest('label').style.display = ok ? '' : 'none';
     r.disabled = !ok;
-    if (!ok && r.checked) r.checked = false;
+    if (!ok && r.checked) { r.checked = false; retire = r.closest('label').querySelector('.font-medium').textContent.toLowerCase(); }
   });
   form.querySelectorAll('input[data-lieu]').forEach((r) => {
     const ok = !proposes || proposes.includes(r.dataset.lieu);
     r.closest('label').style.display = ok ? '' : 'none';
     r.disabled = !ok;
-    if (!ok && r.checked) r.checked = false;
+    if (!ok && r.checked) { r.checked = false; retire = 'à ' + r.value; }
   });
   // Un seul cabinet possible : il est choisi d'office.
   const libres = [...form.querySelectorAll('input[data-lieu]')].filter((r) => !r.disabled);
   if (libres.length === 1) libres[0].checked = true;
-  $('note-lieux').textContent = psy ? `Seuls les lieux où ${choisi().value} consulte sont proposés.` : '';
-  $('note-lieux').hidden = !psy;
+  const note = $('note-lieux');
+  note.textContent = !psy ? '' : retire
+    ? `Attention : ${choisi().value} ne consulte pas ${retire}. ` + (form.querySelector('input[data-lieu]:checked:not(:disabled)')
+      ? `Le lieu devient ${form.querySelector('input[data-lieu]:checked').value}, son cabinet. Vous pouvez aussi choisir un autre mode ci-dessus.`
+      : 'Choisissez un des lieux proposés ci-dessus.')
+    : `Seuls les lieux où ${choisi().value} consulte sont proposés.`;
+  note.className = retire ? 'mt-3 rounded-xl border border-clay/40 bg-clay/10 p-3 text-sm font-medium text-foreground' : 'mt-3 text-xs text-muted-foreground';
+  note.hidden = !psy;
+  if (retire) note.scrollIntoView({ behavior: 'smooth', block: 'center' });
   majMode();
 }
 
