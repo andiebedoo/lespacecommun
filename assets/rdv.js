@@ -1,5 +1,5 @@
 // Prise de rendez-vous en ligne, en 3 étapes : le besoin, le lieu et le moment, les coordonnées.
-// La demande est envoyée par FormSubmit à l'adresse du centre, qui rappelle pour fixer le créneau.
+// La demande est envoyée par Web3Forms à l'adresse du centre, qui rappelle pour fixer le créneau.
 // Sans JavaScript, les 3 étapes s'affichent l'une sous l'autre et le formulaire s'envoie normalement.
 
 const { motifs, psys, tarifs } = window.EC;
@@ -317,7 +317,7 @@ form.addEventListener('submit', async (ev) => {
   const ctl = new AbortController();
   const minuteur = setTimeout(() => ctl.abort(), 20000);
   try {
-    const rep = await fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+    const rep = await fetch(form.action, {
       method: 'POST',
       headers: { Accept: 'application/json' },
       body: new FormData(form),
@@ -334,11 +334,11 @@ form.addEventListener('submit', async (ev) => {
     // Le service d'envoi ne répond pas : on propose d'envoyer la demande, déjà rédigée, par email.
     const lignes = [];
     for (const [cle, val] of new FormData(form)) {
-      if (cle.startsWith('_') || !String(val).trim()) continue;
+      if (['access_key', 'subject', 'from_name', 'botcheck'].includes(cle) || !String(val).trim()) continue;
       lignes.push(`${cle.charAt(0).toUpperCase() + cle.slice(1)} : ${val}`);
     }
     const texte = lignes.join('\n');
-    const dest = form.action.split('/').pop();
+    const dest = form.dataset.email;
     $('erreur-mailto').href = `mailto:${dest}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(texte)}`;
     $('erreur-copier').onclick = async () => {
       try { await navigator.clipboard.writeText(texte); $('erreur-copier').textContent = 'Copié !'; } catch (e) { /* rien */ }

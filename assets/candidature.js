@@ -1,4 +1,4 @@
-// Formulaire de candidature : envoi par FormSubmit à l'adresse du centre.
+// Formulaire de candidature : envoi par Web3Forms à l'adresse du centre.
 const form = document.getElementById('form-candidature');
 const merci = document.getElementById('form-merci');
 const erreur = document.getElementById('form-erreur');
@@ -19,7 +19,7 @@ form.addEventListener('submit', async (ev) => {
   bouton.disabled = true;
   bouton.textContent = 'Envoi en cours…';
   try {
-    const rep = await fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+    const rep = await fetch(form.action, {
       method: 'POST',
       headers: { Accept: 'application/json' },
       body: regrouper(new FormData(form)),

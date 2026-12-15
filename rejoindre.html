@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@400;500;600&display=swap" />
-  <link rel="stylesheet" href="assets/site.css?v=1797366447" />
+  <link rel="stylesheet" href="assets/site.css?v=1797366879" />
 </head>
 <body class="font-sans antialiased">
 <div class="min-h-screen bg-canvas font-sans text-foreground selection:bg-clay/20">
@@ -173,11 +173,11 @@
     <div class="mx-auto max-w-3xl">
       <h2 class="mb-3 font-serif text-3xl text-sage">Votre candidature</h2>
       <p class="mb-10 text-muted-foreground">Andie étudie chaque candidature et revient vers vous rapidement.</p>
-      <form id="form-candidature" action="https://formsubmit.co/lespacecommunpsy@gmail.com" method="POST" class="grid gap-6 sm:grid-cols-2">
-        <input type="hidden" name="_subject" value="Candidature psychologue — réseau L'Espace Commun">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_captcha" value="false">
-        <input type="text" name="_honey" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
+      <form id="form-candidature" action="https://api.web3forms.com/submit" data-email="lespacecommunpsy@gmail.com" method="POST" class="grid gap-6 sm:grid-cols-2">
+        <input type="hidden" name="access_key" value="928a31c5-35e8-436a-9bc5-616dd271780e">
+        <input type="hidden" name="subject" value="Candidature psychologue — réseau L'Espace Commun">
+        <input type="hidden" name="from_name" value="Site L'Espace Commun">
+        <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
         <label class="flex flex-col gap-2 text-sm text-muted-foreground">Prénom et nom<input type="text" name="nom" autocomplete="name" required class="rounded-md border border-input bg-canvas px-3 py-2.5 text-foreground outline-none focus:ring-2 focus:ring-ring"></label>
         <label class="flex flex-col gap-2 text-sm text-muted-foreground">Téléphone<input type="tel" name="telephone" autocomplete="tel" required class="rounded-md border border-input bg-canvas px-3 py-2.5 text-foreground outline-none focus:ring-2 focus:ring-ring"></label>
         <label class="flex flex-col gap-2 text-sm text-muted-foreground">Email<input type="email" name="email" autocomplete="email" required class="rounded-md border border-input bg-canvas px-3 py-2.5 text-foreground outline-none focus:ring-2 focus:ring-ring"></label>
@@ -252,8 +252,8 @@
     <button type="button" data-cookies="oui" class="inline-flex items-center justify-center text-center rounded-md sm:whitespace-nowrap bg-sage px-4 py-2 text-sm font-medium text-sage-foreground shadow-sm ring-1 ring-sage transition-colors hover:bg-sage/90 py-2.5">Accepter</button>
   </div>
 </div>
-<script src="assets/site.js?v=1797366447"></script>
-<script src="assets/candidature.js?v=1797366447"></script>
-<script src="assets/mesure.js?v=1797366447" data-ga="G-H59D9KR0ZG"></script>
+<script src="assets/site.js?v=1797366879"></script>
+<script src="assets/candidature.js?v=1797366879"></script>
+<script src="assets/mesure.js?v=1797366879" data-ga="G-H59D9KR0ZG"></script>
 </body>
 </html>
