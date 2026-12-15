@@ -113,10 +113,16 @@ window.EC = {
    "type": "bilan"
   },
   "bilan-tdah": {
-   "libelle": "Bilan TDAH enfant (TEA-Ch)",
+   "libelle": "Bilan TDAH enfant",
    "lien": "bilans/bilan-tdah.html",
    "type": "bilan",
    "tarif": "350 €"
+  },
+  "bilan-tdah-adulte": {
+   "libelle": "Bilan TDAH adulte (DIVA-5)",
+   "lien": "bilans/bilan-tdah-adulte.html",
+   "type": "bilan",
+   "tarif": "Sur demande"
   },
   "bilans-projectifs": {
    "libelle": "Bilans projectifs",
@@ -224,6 +230,7 @@ window.EC = {
     "psychanalyse",
     "bilan-psychologique",
     "bilan-tdah",
+    "bilan-tdah-adulte",
     "wais-v",
     "tests-de-personnalite",
     "orientation",
