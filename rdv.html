@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@400;500;600&display=swap" />
-  <link rel="stylesheet" href="assets/site.css?v=1797343669" />
+  <link rel="stylesheet" href="assets/site.css?v=1797366447" />
 </head>
 <body class="font-sans antialiased">
 <div class="min-h-screen bg-canvas font-sans text-foreground selection:bg-clay/20">
@@ -263,7 +263,11 @@
           <p class="mb-3">Andie, fondatrice du centre, vous recontacte rapidement pour vous proposer un créneau avec le bon psychologue.</p>
           <p class="text-sm opacity-90">Votre rendez-vous sera confirmé par SMS et/ou email une fois le créneau validé par le psychologue.</p>
         </div>
-        <div id="form-erreur" hidden class="mt-6 rounded-2xl border p-6 text-sm leading-relaxed" style="color: oklch(57.7% .245 27.325); border-color: oklch(57.7% .245 27.325 / .3)">L'envoi n'a pas abouti. Réessayez dans un instant, ou écrivez-nous à <a href="mailto:lespacecommunpsy@gmail.com" class="underline">lespacecommunpsy@gmail.com</a>.</div>
+        <div id="form-erreur" hidden class="mt-6 rounded-2xl border p-6 text-sm leading-relaxed" style="border-color: oklch(57.7% .245 27.325 / .3)">
+          <p class="mb-2 font-medium" style="color: oklch(57.7% .245 27.325)">L'envoi automatique n'a pas fonctionné.</p>
+          <p class="mb-4 text-muted-foreground">Votre demande n'est pas perdue : envoyez-la en un clic par email, elle est déjà rédigée. Vous pouvez aussi la copier et nous l'écrire à <strong class="font-medium text-foreground">lespacecommunpsy@gmail.com</strong>.</p>
+          <div class="flex flex-wrap gap-3"><a id="erreur-mailto" href="mailto:lespacecommunpsy@gmail.com" class="inline-flex items-center justify-center text-center rounded-md sm:whitespace-nowrap bg-sage px-4 py-2 text-sm font-medium text-sage-foreground shadow-sm ring-1 ring-sage transition-colors hover:bg-sage/90">Envoyer ma demande par email</a><button type="button" id="erreur-copier" class="inline-flex items-center justify-center text-center rounded-md sm:whitespace-nowrap px-4 py-2 text-sm font-medium text-sage ring-1 ring-border transition-colors hover:bg-secondary">Copier ma demande</button></div>
+        </div>
       </div>
 
       <aside>
@@ -338,9 +342,9 @@
     <button type="button" data-cookies="oui" class="inline-flex items-center justify-center text-center rounded-md sm:whitespace-nowrap bg-sage px-4 py-2 text-sm font-medium text-sage-foreground shadow-sm ring-1 ring-sage transition-colors hover:bg-sage/90 py-2.5">Accepter</button>
   </div>
 </div>
-<script src="assets/site.js?v=1797343669"></script>
-<script src="assets/donnees.js?v=1797343669"></script>
-<script src="assets/rdv.js?v=1797343669"></script>
-<script src="assets/mesure.js?v=1797343669" data-ga="G-H59D9KR0ZG"></script>
+<script src="assets/site.js?v=1797366447"></script>
+<script src="assets/donnees.js?v=1797366447"></script>
+<script src="assets/rdv.js?v=1797366447"></script>
+<script src="assets/mesure.js?v=1797366447" data-ga="G-H59D9KR0ZG"></script>
 </body>
 </html>

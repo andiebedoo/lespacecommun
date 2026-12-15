@@ -314,11 +314,14 @@ form.addEventListener('submit', async (ev) => {
   const bouton = form.querySelector('button[type="submit"]');
   bouton.disabled = true;
   bouton.textContent = 'Envoi en cours…';
+  const ctl = new AbortController();
+  const minuteur = setTimeout(() => ctl.abort(), 20000);
   try {
     const rep = await fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
       method: 'POST',
       headers: { Accept: 'application/json' },
       body: new FormData(form),
+      signal: ctl.signal,
     });
     const data = await rep.json().catch(() => ({}));
     if (!rep.ok || String(data.success) !== 'true') throw new Error(data.message || rep.status);
@@ -328,8 +331,22 @@ form.addEventListener('submit', async (ev) => {
     $('form-merci').focus();
     form.scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (err) {
+    // Le service d'envoi ne répond pas : on propose d'envoyer la demande, déjà rédigée, par email.
+    const lignes = [];
+    for (const [cle, val] of new FormData(form)) {
+      if (cle.startsWith('_') || !String(val).trim()) continue;
+      lignes.push(`${cle.charAt(0).toUpperCase() + cle.slice(1)} : ${val}`);
+    }
+    const texte = lignes.join('\n');
+    const dest = form.action.split('/').pop();
+    $('erreur-mailto').href = `mailto:${dest}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(texte)}`;
+    $('erreur-copier').onclick = async () => {
+      try { await navigator.clipboard.writeText(texte); $('erreur-copier').textContent = 'Copié !'; } catch (e) { /* rien */ }
+    };
     $('form-erreur').hidden = false;
+    $('form-erreur').scrollIntoView({ behavior: 'smooth', block: 'center' });
   } finally {
+    clearTimeout(minuteur);
     bouton.disabled = false;
     bouton.textContent = 'Envoyer ma demande';
   }
