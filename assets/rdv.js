@@ -320,7 +320,12 @@ form.addEventListener('submit', async (ev) => {
     const rep = await fetch(form.action, {
       method: 'POST',
       headers: { Accept: 'application/json' },
-      body: new FormData(form),
+      body: (() => {
+        const fd = new FormData(form);
+        const motif = $('champ-motif').selectedOptions[0]?.textContent || '';
+        fd.set('subject', `DEMANDE DE RENDEZ-VOUS patient : ${form.nom.value.trim()}${motif ? ` · ${motif}` : ''}`);
+        return fd;
+      })(),
       signal: ctl.signal,
     });
     const data = await rep.json().catch(() => ({}));
@@ -334,7 +339,7 @@ form.addEventListener('submit', async (ev) => {
     // Le service d'envoi ne répond pas : on propose d'envoyer la demande, déjà rédigée, par email.
     const lignes = [];
     for (const [cle, val] of new FormData(form)) {
-      if (['access_key', 'subject', 'from_name', 'botcheck'].includes(cle) || !String(val).trim()) continue;
+      if (['access_key', 'subject', 'from_name', 'botcheck', 'TYPE DE MESSAGE'].includes(cle) || !String(val).trim()) continue;
       lignes.push(`${cle.charAt(0).toUpperCase() + cle.slice(1)} : ${val}`);
     }
     const texte = lignes.join('\n');

@@ -4,9 +4,24 @@ const merci = document.getElementById('form-merci');
 const erreur = document.getElementById('form-erreur');
 
 // Les cases à cocher multiples sont regroupées en une seule ligne dans l'email.
+// Libellés clairs dans l'email, pour ne pas confondre avec une demande de consultation.
+const LIBELLES = {
+  nom: 'Nom du psychologue candidat',
+  telephone: 'Téléphone du candidat',
+  rpps: 'Numéro RPPS',
+  departement: 'Département d\'exercice souhaité',
+  ville: 'Ville',
+  specialites: 'Spécialités',
+  presentation: 'Présentation du candidat',
+  lien: 'Site ou profil en ligne',
+  consentement: 'Accord pour être recontacté',
+};
+
 function regrouper(donnees) {
   const sortie = new FormData();
-  [...new Set(donnees.keys())].forEach((cle) => sortie.append(cle, donnees.getAll(cle).join(', ')));
+  [...new Set(donnees.keys())].forEach((cle) => sortie.append(LIBELLES[cle] || cle, donnees.getAll(cle).join(', ')));
+  const nom = String(donnees.get('nom') || '').trim();
+  if (nom) sortie.set('subject', `CANDIDATURE psychologue : ${nom} souhaite rejoindre L'Espace Commun (pas une demande de consultation)`);
   return sortie;
 }
 
