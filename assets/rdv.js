@@ -332,6 +332,11 @@ form.addEventListener('submit', async (ev) => {
     if (!rep.ok || String(data.success) !== 'true') throw new Error(data.message || rep.status);
     etapes.forEach((f) => { f.hidden = true; });
     $('progression').hidden = true;
+    // Délai de rappel annoncé : dans la journée avant 17 h (heure de Paris), sinon demain au plus tard.
+    const heureParis = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Paris' }).formatToParts(new Date()).find((p) => p.type === 'hour').value);
+    $('delai-rappel').textContent = heureParis < 17
+      ? 'Nous prenons contact avec vous dans la journée pour confirmer votre rendez-vous.'
+      : 'Nous prenons contact avec vous demain au plus tard pour confirmer votre rendez-vous.';
     $('form-merci').hidden = false;
     $('form-merci').focus();
     form.scrollIntoView({ behavior: 'smooth', block: 'start' });
