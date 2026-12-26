@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@400;500;600&display=swap" />
-  <link rel="stylesheet" href="assets/site.css?v=1798192282" />
+  <link rel="stylesheet" href="assets/site.css?v=1798317689" />
 </head>
 <body class="font-sans antialiased">
 <div class="min-h-screen bg-canvas font-sans text-foreground selection:bg-clay/20">
@@ -232,26 +232,30 @@
           </div>
         </fieldset>
         <fieldset data-etape="3" class="min-w-0">
-          <legend class="contents"><h2 class="mb-6 font-serif text-2xl text-sage md:text-3xl">Comment vous joindre ?</h2></legend>
+          <legend class="contents"><h2 class="mb-6 font-serif text-2xl text-sage md:text-3xl">Mieux vous connaître</h2></legend>
           
+          <p class="mb-4 text-sm font-medium text-foreground" id="titre-personne">La personne qui consulte</p>
+          <div class="mb-10 grid gap-5">
+            <label class="flex flex-col gap-2 text-sm text-muted-foreground sm:max-w-56"><span id="label-age">Votre âge</span><input type="text" name="Âge" id="champ-age" inputmode="numeric" autocomplete="off" maxlength="40" placeholder="Ex. : 34" class="rounded-md border border-input bg-canvas px-3 py-2.5 text-foreground outline-none focus:ring-2 focus:ring-ring"></label>
+            <div id="bloc-sexe"><p class="mb-3 text-sm text-muted-foreground">Sexe</p>
+              <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Sexe"><label class="cursor-pointer rounded-full px-4 py-2 text-sm text-muted-foreground ring-1 ring-border has-checked:bg-sage has-checked:text-sage-foreground has-checked:ring-sage"><input type="radio" name="Sexe" value="Féminin" class="sr-only">Féminin</label><label class="cursor-pointer rounded-full px-4 py-2 text-sm text-muted-foreground ring-1 ring-border has-checked:bg-sage has-checked:text-sage-foreground has-checked:ring-sage"><input type="radio" name="Sexe" value="Masculin" class="sr-only">Masculin</label><label class="cursor-pointer rounded-full px-4 py-2 text-sm text-muted-foreground ring-1 ring-border has-checked:bg-sage has-checked:text-sage-foreground has-checked:ring-sage"><input type="radio" name="Sexe" value="Ne souhaite pas préciser" class="sr-only">Ne souhaite pas préciser</label></div></div>
+            <label class="flex flex-col gap-2 text-sm text-muted-foreground"><span id="label-detail" class="font-medium text-foreground">Qu'est-ce qui vous amène ?</span>
+              <span id="aide-detail" class="text-xs leading-relaxed">Quelques phrases suffisent. Partagez seulement ce que vous souhaitez.</span>
+              <textarea name="Détail de la demande" id="champ-detail" rows="5" maxlength="3000" class="rounded-md border border-input bg-canvas px-3 py-2.5 text-foreground outline-none focus:ring-2 focus:ring-ring"></textarea></label>
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+              <span>Première consultation chez nous ?</span>
+              <label class="flex items-center gap-2"><input type="radio" name="premiere consultation" value="Oui" checked class="accent-[var(--sage)]">Oui</label>
+              <label class="flex items-center gap-2"><input type="radio" name="premiere consultation" value="Non" class="accent-[var(--sage)]">Non</label>
+            </div>
+          </div>
+          <p class="mb-4 text-sm font-medium text-foreground">Comment vous joindre ?</p>
           <div class="grid gap-4 sm:grid-cols-2">
-            <label class="flex flex-col gap-2 text-sm text-muted-foreground sm:col-span-2">Prénom et nom<input type="text" name="nom" autocomplete="name" required class="rounded-md border border-input bg-canvas px-3 py-2.5 text-foreground outline-none focus:ring-2 focus:ring-ring"></label>
+            <label class="flex flex-col gap-2 text-sm text-muted-foreground sm:col-span-2"><span id="label-nom">Prénom et nom</span><input type="text" name="nom" autocomplete="name" required class="rounded-md border border-input bg-canvas px-3 py-2.5 text-foreground outline-none focus:ring-2 focus:ring-ring"></label>
             <label class="flex flex-col gap-2 text-sm text-muted-foreground">Téléphone mobile<input type="tel" name="telephone" id="champ-tel" autocomplete="tel" inputmode="tel" placeholder="06 12 34 56 78" class="rounded-md border border-input bg-canvas px-3 py-2.5 text-foreground outline-none focus:ring-2 focus:ring-ring"></label>
             <label class="flex flex-col gap-2 text-sm text-muted-foreground">Email<input type="email" name="email" id="champ-email" autocomplete="email" placeholder="vous@exemple.fr" class="rounded-md border border-input bg-canvas px-3 py-2.5 text-foreground outline-none focus:ring-2 focus:ring-ring"></label>
             <p class="-mt-2 text-xs leading-relaxed text-muted-foreground sm:col-span-2">Le téléphone <strong class="font-medium text-foreground">ou</strong> l'email suffit : c'est là que nous vous recontactons et que vous recevez la confirmation.</p>
             <label class="flex items-center gap-2 text-sm text-muted-foreground sm:col-span-2"><input type="checkbox" name="tarif jeunes" value="Oui (18-25 ans)" class="accent-[var(--sage)]">J'ai entre 18 et 25 ans (−10 % sur les consultations)</label>
-            <details class="sm:col-span-2">
-              <summary class="cursor-pointer text-sm text-sage underline underline-offset-4">Ajouter un message (facultatif)</summary>
-              <div class="mt-4 grid gap-4">
-                <label class="flex flex-col gap-2 text-sm text-muted-foreground">Quelques mots sur votre demande<textarea name="message" rows="4" class="rounded-md border border-input bg-canvas px-3 py-2.5 text-foreground outline-none focus:ring-2 focus:ring-ring" placeholder="Ce que vous souhaitez partager pour préparer le premier rendez-vous."></textarea></label>
-                <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-                  <span>Première consultation chez nous ?</span>
-                  <label class="flex items-center gap-2"><input type="radio" name="premiere consultation" value="Oui" checked class="accent-[var(--sage)]">Oui</label>
-                  <label class="flex items-center gap-2"><input type="radio" name="premiere consultation" value="Non" class="accent-[var(--sage)]">Non</label>
-                </div>
-              </div>
-            </details>
-            <label class="flex items-start gap-3 text-xs leading-relaxed text-muted-foreground sm:col-span-2"><input type="checkbox" name="consentement" value="Oui" required class="mt-0.5 accent-[var(--sage)]">J'accepte que ces informations soient utilisées pour me recontacter au sujet de ma demande. Elles restent confidentielles (<a href="infos.html#confidentialite" class="underline">en savoir plus</a>).</label>
+            <label class="flex items-start gap-3 text-xs leading-relaxed text-muted-foreground sm:col-span-2"><input type="checkbox" name="consentement" value="Oui" required class="mt-0.5 accent-[var(--sage)]">J'accepte que ces informations, y compris celles que je partage sur ma santé ou celle de mon enfant, soient utilisées pour me recontacter au sujet de ma demande. Elles restent confidentielles (<a href="infos.html#confidentialite" class="underline">en savoir plus</a>).</label>
           </div>
           <p id="form-alerte" hidden role="alert" class="mt-6 text-sm" style="color: oklch(57.7% .245 27.325)"></p>
           <div class="mt-10 flex flex-wrap items-center gap-3" data-nav>
@@ -343,9 +347,9 @@
     <button type="button" data-cookies="oui" class="inline-flex items-center justify-center text-center rounded-md sm:whitespace-nowrap bg-sage px-4 py-2 text-sm font-medium text-sage-foreground shadow-sm ring-1 ring-sage transition-colors hover:bg-sage/90 py-2.5">Accepter</button>
   </div>
 </div>
-<script src="assets/site.js?v=1798192282"></script>
-<script src="assets/donnees.js?v=1798192282"></script>
-<script src="assets/rdv.js?v=1798192282"></script>
-<script src="assets/mesure.js?v=1798192282" data-ga="G-H59D9KR0ZG"></script>
+<script src="assets/site.js?v=1798317689"></script>
+<script src="assets/donnees.js?v=1798317689"></script>
+<script src="assets/rdv.js?v=1798317689"></script>
+<script src="assets/mesure.js?v=1798317689" data-ga="G-H59D9KR0ZG"></script>
 </body>
 </html>

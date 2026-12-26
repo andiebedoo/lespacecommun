@@ -295,6 +295,63 @@ dessinerJours();
 dessinerCreneaux();
 majMotif();
 
+// --- Étape 3 : la personne qui consulte ------------------------------------------
+const BILANS_PSY = ['bilan-psychologique', 'wisc-v', 'wais-v', 'bilans-projectifs', 'tests-de-personnalite'];
+function majPersonne() {
+  const qui = valeurRadio('pour qui');
+  const couple = qui.startsWith('En couple');
+  const parent = qui === 'Pour mon enfant' || qui === 'Pour mon ado';
+  $('titre-personne').textContent = parent ? (qui === 'Pour mon ado' ? 'Votre ado' : 'Votre enfant') : couple ? 'Les personnes qui consultent' : 'La personne qui consulte';
+  $('label-age').textContent = parent ? 'Son âge' : couple ? 'Les âges de chacun' : 'Votre âge';
+  $('champ-age').placeholder = parent ? (qui === 'Pour mon ado' ? 'Ex. : 15' : 'Ex. : 8') : couple ? 'Ex. : 38 et 41' : 'Ex. : 34';
+  $('bloc-sexe').hidden = couple;
+  $('label-nom').textContent = parent ? 'Prénom et nom du parent' : 'Prénom et nom';
+
+  const cle = $('champ-motif').value;
+  let question = parent ? 'Qu\'est-ce qui vous amène à consulter pour lui ou elle ?' : 'Qu\'est-ce qui vous amène ?';
+  let exemple = 'Ex. : ce qui est difficile en ce moment, depuis quand, ce que vous attendez de ce rendez-vous…';
+  if (BILANS_PSY.includes(cle)) {
+    question = 'Pourquoi souhaitez-vous faire ce bilan ?';
+    exemple = parent
+      ? 'Ex. : difficultés à l\'école, demande de l\'école ou d\'un médecin, question sur un haut potentiel. Un bilan a-t-il déjà été fait ?'
+      : 'Ex. : mieux me connaître, demande d\'un médecin, difficultés de concentration, question sur un haut potentiel. Un bilan a-t-il déjà été fait ?';
+  } else if (cle.startsWith('bilan-tdah')) {
+    question = 'Pourquoi souhaitez-vous faire ce bilan ?';
+    exemple = 'Ex. : ce que vous observez au quotidien, à l\'école ou au travail, depuis quand, qui vous l\'a conseillé. Un bilan a-t-il déjà été fait ?';
+  } else if (cle === 'bilan-de-competences') {
+    question = 'Pourquoi souhaitez-vous faire ce bilan ?';
+    exemple = 'Ex. : votre métier actuel, une envie de changement, un projet, une date limite…';
+  } else if (cle === 'entreprise') {
+    question = 'Quel est le besoin de votre entreprise ?';
+    exemple = 'Ex. : la situation, le nombre de personnes concernées, le délai souhaité…';
+  }
+  $('label-detail').textContent = question;
+  $('champ-detail').placeholder = exemple;
+}
+form.addEventListener('change', majPersonne);
+majPersonne();
+
+function manquePersonne() {
+  const age = $('champ-age').value.trim();
+  if (valeurRadio('pour qui').startsWith('En couple')) return /\d/.test(age) ? '' : 'Indiquez les âges des personnes qui consultent.';
+  const n = parseInt(age, 10);
+  if (!/^\d{1,3}\s*(ans?)?$/i.test(age) || n > 120) return 'Indiquez l\'âge de la personne qui consulte, en chiffres.';
+  if (!valeurRadio('Sexe')) return 'Indiquez le sexe, ou choisissez « Ne souhaite pas préciser ».';
+  return '';
+}
+
+// Contenu de l'email : le motif en toutes lettres, sans les champs techniques en double.
+function donneesDemande() {
+  const fd = new FormData(form);
+  const motif = $('champ-motif').selectedOptions[0]?.textContent || '';
+  fd.set('subject', `DEMANDE DE RENDEZ-VOUS patient : ${form.nom.value.trim()}${motif ? ` · ${motif}` : ''}`);
+  fd.set('motif', motif);
+  fd.delete('besoin');
+  if (valeurRadio('pour qui').startsWith('En couple')) fd.delete('Sexe');
+  if (!$('champ-detail').value.trim()) fd.set('Détail de la demande', 'Non précisé');
+  return fd;
+}
+
 // --- Envoi ---------------------------------------------------------------------
 form.addEventListener('submit', async (ev) => {
   ev.preventDefault();
@@ -303,8 +360,8 @@ form.addEventListener('submit', async (ev) => {
     const message = erreurEtape(n);
     if (message) { allerA(n); bloquer(message); return; }
   }
-  let manque = '';
-  if (!form.nom.value.trim()) manque = 'Indiquez votre prénom et votre nom.';
+  let manque = manquePersonne();
+  if (manque) { /* message déjà prêt */ } else if (!form.nom.value.trim()) manque = 'Indiquez votre prénom et votre nom.';
   else if (!$('champ-tel').value.trim() && !$('champ-email').value.trim()) manque = 'Indiquez un numéro de téléphone ou un email, pour que nous puissions vous recontacter.';
   else if (!form.checkValidity()) manque = !form.consentement.checked ? 'Cochez la case pour accepter d\'être recontacté.' : 'Vérifiez votre email ou votre numéro.';
   alerte.textContent = manque;
@@ -320,12 +377,7 @@ form.addEventListener('submit', async (ev) => {
     const rep = await fetch(form.action, {
       method: 'POST',
       headers: { Accept: 'application/json' },
-      body: (() => {
-        const fd = new FormData(form);
-        const motif = $('champ-motif').selectedOptions[0]?.textContent || '';
-        fd.set('subject', `DEMANDE DE RENDEZ-VOUS patient : ${form.nom.value.trim()}${motif ? ` · ${motif}` : ''}`);
-        return fd;
-      })(),
+      body: donneesDemande(),
       signal: ctl.signal,
     });
     const data = await rep.json().catch(() => ({}));
@@ -343,7 +395,7 @@ form.addEventListener('submit', async (ev) => {
   } catch (err) {
     // Le service d'envoi ne répond pas : on propose d'envoyer la demande, déjà rédigée, par email.
     const lignes = [];
-    for (const [cle, val] of new FormData(form)) {
+    for (const [cle, val] of donneesDemande()) {
       if (['access_key', 'subject', 'from_name', 'botcheck', 'TYPE DE MESSAGE'].includes(cle) || !String(val).trim()) continue;
       lignes.push(`${cle.charAt(0).toUpperCase() + cle.slice(1)} : ${val}`);
     }
