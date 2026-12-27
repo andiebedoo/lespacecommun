@@ -113,7 +113,10 @@ function majMotif() {
 // --- Étape 2 : lieu, moment, psychologue ---------------------------------------
 function majLieux() {
   const psy = psyChoisi();
-  const proposes = psy ? psy.lieux : null;
+  // Les bilans psychologiques se font uniquement en présentiel, au centre de Paris 11e, quel que soit le psychologue.
+  const motif = motifs[$('champ-motif').value];
+  const surPlace = Boolean(motif && motif.surPlace);
+  const proposes = surPlace ? ['paris'] : psy ? psy.lieux : null;
   // Modes : visio et domicile seulement si le psychologue choisi les propose ; cabinet s'il a au moins un cabinet.
   const aCabinet = !proposes || proposes.some((l) => !['visio', 'domicile'].includes(l));
   const dispo = { cabinet: aCabinet, visio: !proposes || proposes.includes('visio'), domicile: proposes ? proposes.includes('domicile') : Object.values(psys).some((p) => p.lieux.includes('domicile')) };
@@ -134,14 +137,15 @@ function majLieux() {
   // Un seul cabinet possible : il est choisi d'office.
   const libres = [...form.querySelectorAll('input[data-lieu]')].filter((r) => !r.disabled);
   if (libres.length === 1) libres[0].checked = true;
+  if (surPlace) { coche('input[data-mode="cabinet"]'); retire = ''; }
   const note = $('note-lieux');
-  note.textContent = !psy ? '' : retire
+  note.textContent = surPlace ? 'Les bilans psychologiques se font en présentiel, à notre centre de Paris 11e (133 boulevard Voltaire).' : !psy ? '' : retire
     ? `Attention : ${choisi().value} ne consulte pas ${retire}. ` + (form.querySelector('input[data-lieu]:checked:not(:disabled)')
       ? `Le lieu devient ${form.querySelector('input[data-lieu]:checked').value}, son cabinet. Vous pouvez aussi choisir un autre mode ci-dessus.`
       : 'Choisissez un des lieux proposés ci-dessus.')
     : `Seuls les lieux où ${choisi().value} consulte sont proposés.`;
   note.className = retire ? 'mt-3 rounded-xl border border-clay/40 bg-clay/10 p-3 text-sm font-medium text-foreground' : 'mt-3 text-xs text-muted-foreground';
-  note.hidden = !psy;
+  note.hidden = !psy && !surPlace;
   if (retire) note.scrollIntoView({ behavior: 'smooth', block: 'center' });
   majMode();
 }
