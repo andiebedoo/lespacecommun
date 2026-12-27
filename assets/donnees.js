@@ -373,7 +373,7 @@ window.EC = {
  },
  "paiement": {
   "adresses": {
-   "paris": "133 boulevard Voltaire, 75011 Paris · Interphone : Espace Commun · Métro Voltaire",
+   "paris": "133 boulevard Voltaire, 75011 Paris · Dans les locaux d'InOuïe Audition · Interphone : Espace Commun · Métro Voltaire",
    "romainville": "1 rue de Benfleet, 93230 Romainville · RDC, accès PMR · Métro Mairie de Romainville",
    "paris13": "18 rue Pinel, 75013 Paris",
    "paris14": "9 avenue René Coty, 75014 Paris",
