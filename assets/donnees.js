@@ -101,25 +101,33 @@ window.EC = {
    "lien": "bilans/bilan-psychologique.html",
    "type": "bilan",
    "surPlace": true,
+   "vitry": true,
+   "enfant": false,
    "tarif": "Sur demande"
   },
   "wisc-v": {
    "libelle": "Bilan WISC-V · enfant",
    "lien": "bilans/wisc-v.html",
    "type": "bilan",
-   "surPlace": true
+   "surPlace": true,
+   "vitry": true,
+   "enfant": true
   },
   "wais-v": {
    "libelle": "Bilan WAIS-V · adulte",
    "lien": "bilans/wais-v.html",
    "type": "bilan",
-   "surPlace": true
+   "surPlace": true,
+   "vitry": false,
+   "enfant": false
   },
   "bilan-tdah": {
    "libelle": "Bilan TDAH enfant",
    "lien": "bilans/bilan-tdah.html",
    "type": "bilan",
    "surPlace": true,
+   "vitry": false,
+   "enfant": false,
    "tarif": "350 €"
   },
   "bilan-tdah-adulte": {
@@ -127,19 +135,25 @@ window.EC = {
    "lien": "bilans/bilan-tdah-adulte.html",
    "type": "bilan",
    "surPlace": true,
+   "vitry": false,
+   "enfant": false,
    "tarif": "Sur demande"
   },
   "bilans-projectifs": {
    "libelle": "Bilans projectifs",
    "lien": "bilans/bilans-projectifs.html",
    "type": "bilan",
-   "surPlace": true
+   "surPlace": true,
+   "vitry": false,
+   "enfant": false
   },
   "tests-de-personnalite": {
    "libelle": "Tests de personnalité",
    "lien": "bilans/tests-de-personnalite.html",
    "type": "bilan",
    "surPlace": false,
+   "vitry": false,
+   "enfant": false,
    "tarif": "210 €"
   },
   "bilan-de-competences": {
@@ -147,6 +161,8 @@ window.EC = {
    "lien": "bilans/bilan-de-competences.html",
    "type": "bilan",
    "surPlace": false,
+   "vitry": false,
+   "enfant": false,
    "tarif": "1 990 €"
   },
   "tcc": {
