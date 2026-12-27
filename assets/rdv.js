@@ -113,14 +113,14 @@ function majMotif() {
 // --- Étape 2 : lieu, moment, psychologue ---------------------------------------
 function majLieux() {
   const psy = psyChoisi();
-  // Bilans psychologiques : en présentiel à Paris 11e ; pour un enfant ou un ado, certains se font aussi à Vitry-sur-Seine.
+  // Bilans psychologiques : premier entretien et restitution possibles en visio, passation en présentiel à Paris 11e ; pour un enfant ou un ado, certains se font aussi à Vitry-sur-Seine.
   const motif = motifs[$('champ-motif').value];
   const surPlace = Boolean(motif && motif.surPlace);
   const jeune = Boolean(motif && motif.enfant) || ['Pour mon enfant', 'Pour mon ado'].includes(valeurRadio('pour qui'));
   let lieuxBilan = surPlace && motif.vitry && jeune ? ['paris', 'vitry'] : ['paris'];
   if (psy && lieuxBilan.some((l) => psy.lieux.includes(l))) lieuxBilan = lieuxBilan.filter((l) => psy.lieux.includes(l));
   const nomsBilan = { paris: 'Paris 11e (133 boulevard Voltaire)', vitry: 'Vitry-sur-Seine (100 avenue Rouget de Lisle)' };
-  const proposes = surPlace ? lieuxBilan : psy ? psy.lieux : null;
+  const proposes = surPlace ? [...lieuxBilan, 'visio'] : psy ? psy.lieux : null;
   // Modes : visio et domicile seulement si le psychologue choisi les propose ; cabinet s'il a au moins un cabinet.
   const aCabinet = !proposes || proposes.some((l) => !['visio', 'domicile'].includes(l));
   const dispo = { cabinet: aCabinet, visio: !proposes || proposes.includes('visio'), domicile: proposes ? proposes.includes('domicile') : Object.values(psys).some((p) => p.lieux.includes('domicile')) };
@@ -141,9 +141,9 @@ function majLieux() {
   // Un seul cabinet possible : il est choisi d'office.
   const libres = [...form.querySelectorAll('input[data-lieu]')].filter((r) => !r.disabled);
   if (libres.length === 1) libres[0].checked = true;
-  if (surPlace) { coche('input[data-mode="cabinet"]'); retire = ''; }
+  if (surPlace) retire = '';
   const note = $('note-lieux');
-  note.textContent = surPlace ? `Ce bilan se fait en présentiel, à ${lieuxBilan.map((l) => nomsBilan[l]).join(' ou à ')}.` : !psy ? '' : retire
+  note.textContent = surPlace ? `Le premier entretien et la restitution peuvent se faire en visio. La passation du bilan se fait obligatoirement en présentiel, à ${lieuxBilan.map((l) => nomsBilan[l]).join(' ou à ')}.` : !psy ? '' : retire
     ? `Attention : ${choisi().value} ne consulte pas ${retire}. ` + (form.querySelector('input[data-lieu]:checked:not(:disabled)')
       ? `Le lieu devient ${form.querySelector('input[data-lieu]:checked').value}, son cabinet. Vous pouvez aussi choisir un autre mode ci-dessus.`
       : 'Choisissez un des lieux proposés ci-dessus.')
