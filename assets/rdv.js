@@ -349,15 +349,24 @@ function manquePersonne() {
   return '';
 }
 
+// « Autre » : un champ libre s'affiche pour préciser comment le site a été connu.
+const source = form.elements['A connu le site par'];
+const majSource = () => { $('bloc-source-autre').hidden = source.value !== 'Autre'; };
+source.addEventListener('change', majSource);
+majSource();
+
 // Contenu de l'email : le motif en toutes lettres, sans les champs techniques en double.
+// Les noms des champs restent sans accents : Web3Forms les affiche mal dans l'email (« Ã‚ge »).
 function donneesDemande() {
   const fd = new FormData(form);
   const motif = $('champ-motif').selectedOptions[0]?.textContent || '';
   fd.set('subject', `DEMANDE DE RENDEZ-VOUS patient : ${form.nom.value.trim()}${motif ? ` · ${motif}` : ''}`);
   fd.set('motif', motif);
   fd.delete('besoin');
+  const precision = $('champ-source-autre').value.trim();
+  if (source.value === 'Autre' && precision) fd.set('A connu le site par', `Autre : ${precision}`);
   if (valeurRadio('pour qui').startsWith('En couple')) fd.delete('Sexe');
-  if (!$('champ-detail').value.trim()) fd.set('Détail de la demande', 'Non précisé');
+  if (!$('champ-detail').value.trim()) fd.set('Demande', 'Non précisé');
   return fd;
 }
 
@@ -372,7 +381,8 @@ form.addEventListener('submit', async (ev) => {
   let manque = manquePersonne();
   if (manque) { /* message déjà prêt */ } else if (!form.nom.value.trim()) manque = 'Indiquez votre prénom et votre nom.';
   else if (!$('champ-tel').value.trim() && !$('champ-email').value.trim()) manque = 'Indiquez un numéro de téléphone ou un email, pour que nous puissions vous recontacter.';
-  else if (!form.checkValidity()) manque = !form.consentement.checked ? 'Cochez la case pour accepter d\'être recontacté.' : 'Vérifiez votre email ou votre numéro.';
+  else if (!source.value) manque = 'Indiquez comment vous avez connu notre site.';
+  else if (!form.checkValidity()) manque = 'Vérifiez votre email ou votre numéro.';
   alerte.textContent = manque;
   alerte.hidden = !manque;
   if (manque) return;

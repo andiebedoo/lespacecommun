@@ -4,17 +4,18 @@ const merci = document.getElementById('form-merci');
 const erreur = document.getElementById('form-erreur');
 
 // Les cases à cocher multiples sont regroupées en une seule ligne dans l'email.
+// Sans accents : Web3Forms affiche mal les accents dans les noms de champs.
 // Libellés clairs dans l'email, pour ne pas confondre avec une demande de consultation.
 const LIBELLES = {
   nom: 'Nom du psychologue candidat',
-  telephone: 'Téléphone du candidat',
-  rpps: 'Numéro RPPS',
-  departement: 'Département d\'exercice souhaité',
+  telephone: 'Telephone du candidat',
+  rpps: 'RPPS',
+  departement: 'Departement du cabinet',
   ville: 'Ville',
-  specialites: 'Spécialités',
-  presentation: 'Présentation du candidat',
+  specialites: 'Specialites',
+  presentation: 'Presentation du candidat',
   lien: 'Site ou profil en ligne',
-  consentement: 'Accord pour être recontacté',
+  consentement: 'Accord pour recontact',
 };
 
 function regrouper(donnees) {
